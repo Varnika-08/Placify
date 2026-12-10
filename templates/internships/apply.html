@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+
+{% block title %}Apply for {{ internship.title }} – Placify{% endblock %}
+
+{% block content %}
+<div class="mb-3">
+  <a href="{{ url_for('internships.internship_details', internship_id=internship.id) }}" class="text-muted small text-decoration-none">
+    <i class="bi bi-arrow-left"></i> Cancel and return to job details
+  </a>
+</div>
+
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="card-saas p-4">
+      <div class="border-bottom pb-3 mb-4">
+        <span class="badge bg-primary-subtle text-primary fw-bold mb-2">{{ internship.company_name }}</span>
+        <h3 class="fw-bold text-dark mb-1">Submit Application: {{ internship.title }}</h3>
+        <p class="text-muted small mb-0">{{ internship.job_role }} &bull; {{ internship.location }} &bull; {{ internship.stipend }}</p>
+      </div>
+
+      <form method="POST" action="{{ url_for('internships.apply_internship', internship_id=internship.id) }}">
+{{ csrf_field() }}
+        <!-- Candidate Snapshot -->
+        <div class="p-3 bg-light rounded border mb-4">
+          <h6 class="fw-bold mb-2"><i class="bi bi-person-badge text-primary me-2"></i> Verified Candidate Details</h6>
+          <div class="row g-2 small text-muted">
+            <div class="col-sm-6"><strong>Name:</strong> {{ student.full_name }}</div>
+            <div class="col-sm-6"><strong>Email:</strong> {{ student.email }}</div>
+            <div class="col-sm-6"><strong>College:</strong> {{ student.college }}</div>
+            <div class="col-sm-6"><strong>Department:</strong> {{ student.department }} ({{ student.graduation_year }})</div>
+          </div>
+        </div>
+
+        <!-- Attached Resume Check -->
+        <div class="p-3 rounded border mb-4 {% if resume and resume.completion_percentage >= 50 %}bg-success-subtle border-success-subtle{% else %}bg-warning-subtle border-warning-subtle{% endif %}">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <h6 class="fw-bold mb-1"><i class="bi bi-file-earmark-pdf me-2"></i> Attached Verified Placify Resume</h6>
+              <small class="text-muted">
+                {% if resume %}
+                  Resume Profile Completion: <strong>{{ resume.completion_percentage }}%</strong>
+                {% else %}
+                  No resume profile generated yet.
+                {% endif %}
+              </small>
+            </div>
+            <a href="{{ url_for('resume.resume_builder') }}" class="btn btn-sm btn-outline-saas bg-white" target="_blank">
+              Review Resume
+            </a>
+          </div>
+        </div>
+
+        <!-- Cover Letter -->
+        <div class="mb-4">
+          <label class="form-label fw-semibold text-secondary small">Cover Letter / Note to Hiring Team</label>
+          <textarea name="cover_letter" rows="5" class="form-control form-control-saas" 
+                    placeholder="Describe why you are excited about this role, your relevant technical projects, and how you can add value to {{ internship.company_name }}..."></textarea>
+          <div class="form-text small">Explain your key projects, relevant course work, and passion for {{ internship.company_name }}.</div>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center pt-3 border-top">
+          <a href="{{ url_for('internships.internship_details', internship_id=internship.id) }}" class="btn btn-outline-saas">
+            Cancel
+          </a>
+          <button type="submit" class="btn btn-primary-saas px-4">
+            <i class="bi bi-send-fill"></i> Confirm & Submit Application
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

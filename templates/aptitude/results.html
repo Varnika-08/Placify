@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+
+{% block title %}Assessment Results: {{ category }} – Placify{% endblock %}
+
+{% block content %}
+<div class="mb-3">
+  <a href="{{ url_for('aptitude.aptitude_home') }}" class="text-muted small text-decoration-none">
+    <i class="bi bi-arrow-left"></i> Return to Aptitude Assessment Hub
+  </a>
+</div>
+
+<!-- Score Summary Banner -->
+<div class="card-saas p-4 mb-4 text-center" style="background: radial-gradient(circle at 50% 50%, #eff6ff 0%, #ffffff 80%);">
+  <div class="mb-2">
+    <span class="badge bg-primary-subtle text-primary fw-bold px-3 py-1 rounded-pill">Test Evaluation Complete</span>
+  </div>
+  <h2 class="fw-extrabold text-dark mb-1">{{ category }}</h2>
+  <p class="text-muted small mb-4">Completed in {{ (time_taken_seconds // 60) }}m {{ (time_taken_seconds % 60) }}s</p>
+
+  <div class="row justify-content-center g-4 mb-3">
+    <div class="col-md-3 col-6">
+      <div class="p-3 bg-white rounded-3 border shadow-sm">
+        <small class="text-muted d-block">Overall Score</small>
+        <span class="display-6 fw-bold text-primary">{{ score_percentage }}%</span>
+      </div>
+    </div>
+    <div class="col-md-3 col-6">
+      <div class="p-3 bg-white rounded-3 border shadow-sm">
+        <small class="text-muted d-block">Correct Answers</small>
+        <span class="display-6 fw-bold text-success">{{ correct_count }} / {{ total_q }}</span>
+      </div>
+    </div>
+    <div class="col-md-3 col-6">
+      <div class="p-3 bg-white rounded-3 border shadow-sm">
+        <small class="text-muted d-block">Screening Status</small>
+        {% if score_percentage >= 70 %}
+          <span class="fs-4 fw-bold text-success d-block mt-2">Cleared &bull; High</span>
+        {% elif score_percentage >= 50 %}
+          <span class="fs-4 fw-bold text-warning d-block mt-2">Moderate</span>
+        {% else %}
+          <span class="fs-4 fw-bold text-danger d-block mt-2">Needs Practice</span>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="d-flex justify-content-center gap-2 mt-2">
+    <a href="{{ url_for('aptitude.aptitude_home') }}" class="btn btn-outline-saas btn-sm">
+      <i class="bi bi-grid"></i> Aptitude Hub
+    </a>
+    <a href="{{ url_for('readiness.placement_readiness') }}" class="btn btn-primary-saas btn-sm">
+      <i class="bi bi-speedometer2"></i> Check Placement Readiness
+    </a>
+  </div>
+</div>
+
+<!-- Detailed Question Breakdown -->
+<div class="card-saas mb-4">
+  <div class="card-header-clean">
+    <h5 class="fw-bold"><i class="bi bi-card-checklist text-primary me-2"></i> Comprehensive Solution & Answer Key</h5>
+  </div>
+  <div class="card-body-clean">
+    {% for item in breakdown %}
+    <div class="p-4 mb-4 rounded-3 border {% if item.is_correct %}bg-success-subtle border-success-subtle{% else %}bg-danger-subtle border-danger-subtle{% endif %}">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <span class="fw-bold text-dark">Question {{ loop.index }}</span>
+        {% if item.is_correct %}
+          <span class="badge bg-success"><i class="bi bi-check-lg"></i> Correct (+1)</span>
+        {% else %}
+          <span class="badge bg-danger"><i class="bi bi-x-lg"></i> Incorrect / Skipped (0)</span>
+        {% endif %}
+      </div>
+
+      <h6 class="fw-semibold text-dark mb-3 leading-relaxed">{{ item.question_text }}</h6>
+
+      <div class="row g-2 mb-3 small">
+        <div class="col-md-6">
+          <div class="p-2 rounded bg-white border {% if item.correct_option == 'A' %}border-success fw-bold text-success{% endif %}">
+            A. {{ item.option_a }} {% if item.correct_option == 'A' %}&check;{% endif %}
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="p-2 rounded bg-white border {% if item.correct_option == 'B' %}border-success fw-bold text-success{% endif %}">
+            B. {{ item.option_b }} {% if item.correct_option == 'B' %}&check;{% endif %}
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="p-2 rounded bg-white border {% if item.correct_option == 'C' %}border-success fw-bold text-success{% endif %}">
+            C. {{ item.option_c }} {% if item.correct_option == 'C' %}&check;{% endif %}
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="p-2 rounded bg-white border {% if item.correct_option == 'D' %}border-success fw-bold text-success{% endif %}">
+            D. {{ item.option_d }} {% if item.correct_option == 'D' %}&check;{% endif %}
+          </div>
+        </div>
+      </div>
+
+      <div class="p-3 bg-white rounded border small">
+        <div class="mb-1">
+          <strong class="text-secondary">Your Answer:</strong> 
+          <span class="fw-bold {% if item.is_correct %}text-success{% else %}text-danger{% endif %}">{{ item.student_answer }}</span> &bull; 
+          <strong class="text-secondary ms-2">Correct Answer:</strong> 
+          <span class="fw-bold text-success">Option {{ item.correct_option }}</span>
+        </div>
+        {% if item.explanation %}
+        <div class="text-muted mt-2 border-top pt-2">
+          <strong>Step-by-Step Explanation:</strong> {{ item.explanation }}
+        </div>
+        {% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,134 @@
+{% extends 'base.html' %}
+
+{% block title %}Resume Live Preview – Placify{% endblock %}
+
+{% block extra_head %}
+<style>
+  .resume-paper {
+    background: #ffffff;
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 3rem 3.5rem;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+    border: 1px solid var(--border-subtle);
+    border-radius: 4px;
+    color: #1e293b;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+  }
+  .resume-name {
+    font-size: 1.85rem;
+    font-weight: 800;
+    color: #1e3a8a;
+    letter-spacing: -0.02em;
+    margin-bottom: 0.25rem;
+  }
+  .resume-contact {
+    font-size: 0.88rem;
+    color: #64748b;
+    margin-bottom: 1.25rem;
+  }
+  .resume-section-title {
+    font-size: 0.95rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #1e3a8a;
+    border-bottom: 2px solid #2563eb;
+    padding-bottom: 0.25rem;
+    margin: 1.5rem 0 0.75rem 0;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="top-header">
+  <div class="page-title">
+    <h2>Resume Preview & Export</h2>
+    <p>Live visualization of your formatted placement profile</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('resume.resume_builder') }}" class="btn btn-outline-saas btn-sm">
+      <i class="bi bi-pencil"></i> Edit Details
+    </a>
+    <a href="{{ url_for('resume.download_resume') }}" class="btn btn-primary-saas btn-sm">
+      <i class="bi bi-file-earmark-pdf-fill"></i> Download PDF
+    </a>
+  </div>
+</div>
+
+<div class="resume-paper mb-5">
+  <!-- Header -->
+  <div class="resume-name">{{ resume.full_name | upper }}</div>
+  <div class="resume-contact">
+    Email: {{ resume.email }} &nbsp;|&nbsp; 
+    Phone: {{ resume.phone }}
+  </div>
+
+  <!-- Objective -->
+  {% if resume.career_objective %}
+  <div class="resume-section-title">Career Objective</div>
+  <p class="small text-muted leading-relaxed mb-0">{{ resume.career_objective }}</p>
+  {% endif %}
+
+  <!-- Education -->
+  {% if resume.education_json_parsed %}
+  <div class="resume-section-title">Education</div>
+  {% for edu in resume.education_json_parsed %}
+  <div class="d-flex justify-content-between align-items-start mb-2 small">
+    <div>
+      <strong class="text-dark">{{ edu.degree }}</strong>
+      <div class="text-muted">{{ edu.institution }}</div>
+    </div>
+    <div class="text-end">
+      <strong>{{ edu.year }}</strong>
+      <div class="text-muted">{{ edu.score }}</div>
+    </div>
+  </div>
+  {% endfor %}
+  {% endif %}
+
+  <!-- Skills -->
+  {% if resume.technical_skills or resume.soft_skills %}
+  <div class="resume-section-title">Skills & Competencies</div>
+  {% if resume.technical_skills %}
+  <div class="small mb-1">
+    <strong class="text-dark">Technical Skills:</strong> 
+    <span class="text-muted">{{ resume.technical_skills }}</span>
+  </div>
+  {% endif %}
+  {% if resume.soft_skills %}
+  <div class="small">
+    <strong class="text-dark">Soft Skills & Methodologies:</strong> 
+    <span class="text-muted">{{ resume.soft_skills }}</span>
+  </div>
+  {% endif %}
+  {% endif %}
+
+  <!-- Projects -->
+  {% if resume.projects_json_parsed %}
+  <div class="resume-section-title">Key Projects</div>
+  {% for p in resume.projects_json_parsed %}
+  <div class="mb-3 small">
+    <div class="d-flex justify-content-between align-items-center mb-1">
+      <strong class="text-dark">{{ p.title }}</strong>
+      {% if p.tech_stack %}
+      <span class="badge bg-light text-primary border">{{ p.tech_stack }}</span>
+      {% endif %}
+    </div>
+    <p class="text-muted mb-0 leading-relaxed">{{ p.description }}</p>
+    {% if p.link %}
+    <small class="text-muted">Link: <a href="https://{{ p.link }}" target="_blank" class="text-primary">{{ p.link }}</a></small>
+    {% endif %}
+  </div>
+  {% endfor %}
+  {% endif %}
+
+  <!-- Achievements -->
+  {% if resume.achievements %}
+  <div class="resume-section-title">Certifications & Achievements</div>
+  <div class="small text-muted leading-relaxed" style="white-space: pre-line;">
+    {{ resume.achievements }}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

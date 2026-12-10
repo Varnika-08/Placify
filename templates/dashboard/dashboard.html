@@ -1,0 +1,287 @@
+{% extends 'base.html' %}
+
+{% block title %}Student Dashboard – Placify{% endblock %}
+
+{% block content %}
+<div class="top-header">
+  <div class="page-title">
+    <h2>Welcome, {{ student.full_name }}! 👋</h2>
+    <p>{{ student.department }} &bull; {{ student.college }} &bull; Class of {{ student.graduation_year }}</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('readiness.placement_readiness') }}" class="btn btn-outline-saas btn-sm">
+      <i class="bi bi-speedometer2"></i> View Readiness Index
+    </a>
+    <a href="{{ url_for('internships.list_internships') }}" class="btn btn-primary-saas btn-sm">
+      <i class="bi bi-search"></i> Explore Internships
+    </a>
+  </div>
+</div>
+
+<!-- 6 KPI Metric Stat Cards -->
+<div class="row g-4 mb-4">
+  <!-- Card 1: Placement Readiness -->
+  <div class="col-xl-4 col-md-6">
+    <div class="stat-card">
+      <div class="stat-icon-wrapper stat-icon-blue">
+        <i class="bi bi-award-fill"></i>
+      </div>
+      <div class="stat-content">
+        <div class="stat-label">Readiness Score</div>
+        <div class="stat-value text-primary">{{ readiness.overall_score }}%</div>
+        <div class="progress-saas">
+          <div class="progress-bar bg-primary" style="width: {{ readiness.overall_score }}%;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Card 2: Total Skills -->
+  <div class="col-xl-4 col-md-6">
+    <div class="stat-card">
+      <div class="stat-icon-wrapper stat-icon-purple">
+        <i class="bi bi-lightning-charge-fill"></i>
+      </div>
+      <div class="stat-content">
+        <div class="stat-label">Verified Skills</div>
+        <div class="stat-value">{{ skills_summary.total_skills }}</div>
+        <div class="stat-meta">
+          <span class="text-primary fw-semibold">{{ skills_summary.tech_count }} Technical</span> &bull; 
+          <span class="text-muted">{{ skills_summary.soft_count }} Soft Skills</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Card 3: Internship Applications -->
+  <div class="col-xl-4 col-md-6">
+    <div class="stat-card">
+      <div class="stat-icon-wrapper stat-icon-green">
+        <i class="bi bi-briefcase-fill"></i>
+      </div>
+      <div class="stat-content">
+        <div class="stat-label">Applications Submitted</div>
+        <div class="stat-value">{{ app_summary.total_apps }}</div>
+        <div class="stat-meta">
+          <span class="text-warning fw-semibold">{{ app_summary.pending_count }} Pending</span> &bull; 
+          <span class="text-success fw-semibold">{{ app_summary.accepted_count }} Accepted</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Card 4: Aptitude Average -->
+  <div class="col-xl-4 col-md-6">
+    <div class="stat-card">
+      <div class="stat-icon-wrapper stat-icon-amber">
+        <i class="bi bi-calculator"></i>
+      </div>
+      <div class="stat-content">
+        <div class="stat-label">Aptitude Average</div>
+        <div class="stat-value">{{ readiness.aptitude_percentage }}%</div>
+        <div class="stat-meta text-muted">
+          {{ readiness.test_count }} mock test(s) completed
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Card 5: HR Preparation -->
+  <div class="col-xl-4 col-md-6">
+    <div class="stat-card">
+      <div class="stat-icon-wrapper stat-icon-indigo">
+        <i class="bi bi-chat-quote-fill"></i>
+      </div>
+      <div class="stat-content">
+        <div class="stat-label">HR Prep Progress</div>
+        <div class="stat-value">{{ readiness.hr_percentage }}%</div>
+        <div class="stat-meta text-muted">
+          {{ readiness.practiced_hr_q }} of {{ readiness.total_hr_q }} questions practiced
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Card 6: Resume Completion -->
+  <div class="col-xl-4 col-md-6">
+    <div class="stat-card">
+      <div class="stat-icon-wrapper stat-icon-blue">
+        <i class="bi bi-file-earmark-person-fill"></i>
+      </div>
+      <div class="stat-content">
+        <div class="stat-label">Resume Completion</div>
+        <div class="stat-value">{{ resume_completion }}%</div>
+        <div class="progress-saas">
+          <div class="progress-bar bg-success" style="width: {{ resume_completion }}%;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Charts & Analytics Section -->
+<div class="row g-4 mb-4">
+  <!-- Radar Chart: Placement Readiness Factors -->
+  <div class="col-lg-7">
+    <div class="card-saas h-100">
+      <div class="card-header-clean">
+        <h5 class="fw-bold"><i class="bi bi-radar text-primary me-2"></i> Placement Competency Radar</h5>
+        <a href="{{ url_for('readiness.placement_readiness') }}" class="small text-primary text-decoration-none fw-semibold">Detailed Breakdown &rarr;</a>
+      </div>
+      <div class="card-body-clean" style="height: 320px; position: relative;">
+        <canvas id="readinessRadarChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Doughnut Chart: Application Status Overview -->
+  <div class="col-lg-5">
+    <div class="card-saas h-100">
+      <div class="card-header-clean">
+        <h5 class="fw-bold"><i class="bi bi-pie-chart-fill text-indigo me-2"></i> Application Statuses</h5>
+        <span class="badge bg-light text-muted border">{{ app_summary.total_apps }} Total</span>
+      </div>
+      <div class="card-body-clean d-flex flex-column justify-content-center align-items-center" style="height: 320px; position: relative;">
+        {% if app_summary.total_apps > 0 %}
+          <div style="width: 100%; height: 240px; position: relative;">
+            <canvas id="appStatusDoughnut"></canvas>
+          </div>
+        {% else %}
+          <div class="text-center py-4 text-muted">
+            <i class="bi bi-inbox fs-1 text-light mb-2 d-block"></i>
+            <p class="small mb-3">No applications submitted yet.</p>
+            <a href="{{ url_for('internships.list_internships') }}" class="btn btn-outline-saas btn-sm">Browse Internships</a>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Recent Applications Table & Skill Progress -->
+<div class="row g-4">
+  <!-- Recent Internship Applications -->
+  <div class="col-lg-8">
+    <div class="card-saas">
+      <div class="card-header-clean">
+        <h5 class="fw-bold"><i class="bi bi-send-check text-primary me-2"></i> Recent Internship Applications</h5>
+        <a href="{{ url_for('internships.my_applications') }}" class="small text-primary text-decoration-none fw-semibold">View All &rarr;</a>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-clean">
+          <thead>
+            <tr>
+              <th>Role & Company</th>
+              <th>Location</th>
+              <th>Applied Date</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for app in recent_applications %}
+            <tr>
+              <td>
+                <div class="fw-bold text-dark">{{ app.title }}</div>
+                <div class="small text-muted">{{ app.company_name }}</div>
+              </td>
+              <td><span class="small">{{ app.location }}</span></td>
+              <td><span class="small text-muted">{{ app.applied_at.strftime('%d %b %Y') if app.applied_at else 'Recent' }}</span></td>
+              <td>
+                <span class="badge-status badge-{{ app.status.lower() }}">
+                  <i class="bi bi-circle-fill" style="font-size:0.45rem;"></i> {{ app.status }}
+                </span>
+              </td>
+              <td>
+                <a href="{{ url_for('internships.my_applications') }}" class="btn btn-sm btn-outline-saas py-1 px-2">
+                  <i class="bi bi-eye"></i> Track
+                </a>
+              </td>
+            </tr>
+            {% else %}
+            <tr>
+              <td colspan="5" class="text-center py-4 text-muted small">
+                You haven't submitted any internship applications yet.
+                <div class="mt-2">
+                  <a href="{{ url_for('internships.list_internships') }}" class="btn btn-sm btn-primary-saas">Explore Opportunities</a>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Skills & Activity Quick Panel -->
+  <div class="col-lg-4">
+    <div class="card-saas mb-4">
+      <div class="card-header-clean">
+        <h5 class="fw-bold"><i class="bi bi-lightning text-purple me-2"></i> My Top Skills</h5>
+        <a href="{{ url_for('skills.view_skills') }}" class="small text-primary text-decoration-none fw-semibold">Manage</a>
+      </div>
+      <div class="card-body-clean">
+        <div class="d-flex flex-wrap gap-2">
+          {% for skill in recent_skills %}
+            <span class="badge bg-light text-dark border p-2 d-inline-flex align-items-center gap-1">
+              <strong>{{ skill.name }}</strong>
+              <small class="badge bg-primary-subtle text-primary rounded-pill">{{ skill.proficiency }}</small>
+            </span>
+          {% else %}
+            <p class="small text-muted mb-2">No skills registered yet.</p>
+            <a href="{{ url_for('skills.view_skills') }}" class="btn btn-sm btn-outline-saas w-100">Add Core Skills</a>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Aptitude Activity -->
+    <div class="card-saas">
+      <div class="card-header-clean">
+        <h5 class="fw-bold"><i class="bi bi-clock-history text-amber me-2"></i> Aptitude Tests</h5>
+        <a href="{{ url_for('aptitude.aptitude_home') }}" class="small text-primary text-decoration-none fw-semibold">Practice</a>
+      </div>
+      <div class="card-body-clean p-0">
+        <ul class="list-group list-group-flush small">
+          {% for test in recent_tests %}
+          <li class="list-group-item d-flex justify-content-between align-items-center py-3">
+            <div>
+              <div class="fw-semibold text-dark">{{ test.category }}</div>
+              <div class="text-muted" style="font-size:0.75rem;">{{ test.completed_at.strftime('%d %b %Y, %I:%M %p') if test.completed_at else 'Recent' }}</div>
+            </div>
+            <span class="badge {% if test.score_percentage >= 70 %}bg-success{% elif test.score_percentage >= 50 %}bg-warning text-dark{% else %}bg-danger{% endif %} rounded-pill px-2 py-1">
+              {{ test.score_percentage }}%
+            </span>
+          </li>
+          {% else %}
+          <li class="list-group-item text-center py-3 text-muted">
+            No tests taken yet. <a href="{{ url_for('aptitude.aptitude_home') }}">Take a mock test</a>
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  window.readinessData = {
+    techPct: {{ readiness.technical_percentage }},
+    aptPct: {{ readiness.aptitude_percentage }},
+    hrPct: {{ readiness.hr_percentage }},
+    resumePct: {{ readiness.resume_percentage }},
+    internPct: {{ readiness.internship_percentage }}
+  };
+
+  window.appStatusData = {
+    pending: {{ app_summary.pending_count }},
+    shortlisted: {{ app_summary.shortlisted_count }},
+    accepted: {{ app_summary.accepted_count }},
+    rejected: {{ app_summary.rejected_count }}
+  };
+</script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

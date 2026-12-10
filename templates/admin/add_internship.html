@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ 'Edit' if is_edit else 'Post New' }} Internship – Placify Admin{% endblock %}
+
+{% block admin_content %}
+<div class="mb-3">
+  <a href="{{ url_for('admin.manage_internships') }}" class="text-muted small text-decoration-none">
+    <i class="bi bi-arrow-left"></i> Back to all internships
+  </a>
+</div>
+
+<div class="card-saas p-4 max-w-4xl mx-auto">
+  <div class="border-bottom pb-3 mb-4">
+    <span class="admin-badge mb-2">Company Drive Management</span>
+    <h3 class="fw-bold text-dark mb-1">{{ 'Edit Internship Details' if is_edit else 'Publish New Internship Drive' }}</h3>
+    <p class="text-muted small mb-0">Fill in role specifics, eligibility criteria, and skill requirements for students</p>
+  </div>
+
+  <form method="POST" action="">
+{{ csrf_field() }}
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label class="form-label small fw-semibold text-secondary">Company Name</label>
+        <input type="text" name="company_name" class="form-control form-control-saas" placeholder="e.g. Google, Microsoft, Razorpay" value="{{ form_data.company_name or '' }}" required>
+      </div>
+
+      <div class="col-md-6">
+        <label class="form-label small fw-semibold text-secondary">Job Title</label>
+        <input type="text" name="title" class="form-control form-control-saas" placeholder="e.g. Software Engineering Intern - 2026" value="{{ form_data.title or '' }}" required>
+      </div>
+
+      <div class="col-md-4">
+        <label class="form-label small fw-semibold text-secondary">Job Role / Discipline</label>
+        <input type="text" name="job_role" class="form-control form-control-saas" placeholder="e.g. Software Engineer, Frontend Developer" value="{{ form_data.job_role or '' }}" required>
+      </div>
+
+      <div class="col-md-4">
+        <label class="form-label small fw-semibold text-secondary">Work Location</label>
+        <input type="text" name="location" class="form-control form-control-saas" placeholder="e.g. Bangalore / Remote" value="{{ form_data.location or 'Remote' }}" required>
+      </div>
+
+      <div class="col-md-4">
+        <label class="form-label small fw-semibold text-secondary">Location Type</label>
+        <select name="location_type" class="form-select form-select-saas">
+          <option value="Remote" {% if form_data.location_type == 'Remote' %}selected{% endif %}>Remote</option>
+          <option value="Hybrid" {% if form_data.location_type == 'Hybrid' %}selected{% endif %}>Hybrid</option>
+          <option value="On-site" {% if form_data.location_type == 'On-site' %}selected{% endif %}>On-site</option>
+        </select>
+      </div>
+
+      <div class="col-md-4">
+        <label class="form-label small fw-semibold text-secondary">Stipend / Compensation</label>
+        <input type="text" name="stipend" class="form-control form-control-saas" placeholder="e.g. ₹50,000 / month" value="{{ form_data.stipend or 'Unpaid' }}">
+      </div>
+
+      <div class="col-md-4">
+        <label class="form-label small fw-semibold text-secondary">Application Deadline</label>
+        <input type="date" name="application_deadline" class="form-control form-control-saas" value="{{ form_data.application_deadline or '' }}" required>
+      </div>
+
+      <div class="col-md-4">
+        <label class="form-label small fw-semibold text-secondary">Available Openings</label>
+        <input type="number" name="openings" class="form-control form-control-saas" value="{{ form_data.openings or 1 }}" min="1">
+      </div>
+
+      {% if is_edit %}
+      <div class="col-md-4">
+        <label class="form-label small fw-semibold text-secondary">Listing Status</label>
+        <select name="status" class="form-select form-select-saas">
+          <option value="Open" {% if form_data.status == 'Open' %}selected{% endif %}>Open (Accepting Applications)</option>
+          <option value="Closed" {% if form_data.status == 'Closed' %}selected{% endif %}>Closed</option>
+        </select>
+      </div>
+      {% endif %}
+
+      <div class="col-12">
+        <label class="form-label small fw-semibold text-secondary">Required Skills (Comma separated for student matching)</label>
+        <input type="text" name="required_skills" class="form-control form-control-saas" placeholder="e.g. Python, SQL & Relational Databases, Git & GitHub" value="{{ form_data.required_skills or '' }}">
+      </div>
+
+      <div class="col-12">
+        <label class="form-label small fw-semibold text-secondary">Eligibility Criteria</label>
+        <input type="text" name="eligibility_criteria" class="form-control form-control-saas" placeholder="e.g. B.Tech CS/IT students graduating in 2026/2027. Minimum 7.0 CGPA." value="{{ form_data.eligibility_criteria or '' }}">
+      </div>
+
+      <div class="col-12">
+        <label class="form-label small fw-semibold text-secondary">Job Description & Project Overview</label>
+        <textarea name="description" rows="4" class="form-control form-control-saas" placeholder="Describe the team, mission, and day-to-day work..." required>{{ form_data.description or '' }}</textarea>
+      </div>
+
+      <div class="col-12">
+        <label class="form-label small fw-semibold text-secondary">Detailed Requirements & Responsibilities</label>
+        <textarea name="requirements" rows="4" class="form-control form-control-saas" placeholder="List technical expectations, required coursework, and soft skills...">{{ form_data.requirements or '' }}</textarea>
+      </div>
+
+      <div class="col-12 text-end pt-3 border-top mt-4">
+        <a href="{{ url_for('admin.manage_internships') }}" class="btn btn-outline-saas me-2">Cancel</a>
+        <button type="submit" class="btn btn-primary-saas px-4">
+          <i class="bi bi-cloud-upload-fill"></i> {{ 'Save Changes' if is_edit else 'Publish Internship' }}
+        </button>
+      </div>
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+
+{% block title %}Aptitude Preparation – Placify{% endblock %}
+
+{% block content %}
+<div class="top-header">
+  <div class="page-title">
+    <h2>Aptitude Assessment & Preparation</h2>
+    <p>Practice timed campus placement screening assessments with detailed solution breakdowns</p>
+  </div>
+  {% if summary and summary.total_taken > 0 %}
+  <div class="d-flex align-items-center gap-3 bg-white p-2 px-3 rounded-pill border shadow-sm">
+    <div class="small text-muted">Aptitude Average:</div>
+    <div class="fw-bold fs-5 text-primary">{{ summary.avg_score | round(1) }}%</div>
+  </div>
+  {% endif %}
+</div>
+
+<!-- Test Categories Grid -->
+<div class="row g-4 mb-5">
+  {% for cat in categories %}
+  <div class="col-md-4">
+    <div class="card-saas h-100 p-4 d-flex flex-column justify-content-between">
+      <div>
+        <div class="stat-icon-wrapper stat-icon-blue mb-3">
+          <i class="bi {{ cat.icon }}"></i>
+        </div>
+        <h4 class="fw-bold text-dark mb-2">{{ cat.name }}</h4>
+        <p class="text-muted small mb-3">{{ cat.desc }}</p>
+        <span class="badge bg-light text-muted border mb-4">
+          <i class="bi bi-question-circle"></i> {{ cat.count }} Questions in Bank
+        </span>
+      </div>
+      <div>
+        <a href="{{ url_for('aptitude.start_test', category=cat.name) }}" class="btn btn-primary-saas w-100 justify-content-center">
+          <i class="bi bi-play-fill fs-5"></i> Start Mock Test
+        </a>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<!-- Test History Table -->
+<div class="card-saas">
+  <div class="card-header-clean">
+    <h5 class="fw-bold"><i class="bi bi-clock-history text-primary me-2"></i> Previous Assessment Results</h5>
+    <span class="badge bg-light text-muted border">{{ results_history | length }} Tests Attempted</span>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-clean">
+      <thead>
+        <tr>
+          <th>Category</th>
+          <th>Total Questions</th>
+          <th>Correct Answers</th>
+          <th>Score Percentage</th>
+          <th>Time Taken</th>
+          <th>Completed Date</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for res in results_history %}
+        <tr>
+          <td><span class="fw-bold text-dark">{{ res.category }}</span></td>
+          <td>{{ res.total_questions }}</td>
+          <td><span class="fw-semibold text-success">{{ res.correct_answers }}</span></td>
+          <td>
+            <div class="d-flex align-items-center gap-2">
+              <span class="badge {% if res.score_percentage >= 70 %}bg-success{% elif res.score_percentage >= 50 %}bg-warning text-dark{% else %}bg-danger{% endif %} rounded-pill px-2 py-1">
+                {{ res.score_percentage }}%
+              </span>
+              <div class="progress-saas flex-grow-1" style="height: 6px; width: 80px;">
+                <div class="progress-bar {% if res.score_percentage >= 70 %}bg-success{% elif res.score_percentage >= 50 %}bg-warning{% else %}bg-danger{% endif %}" 
+                     style="width: {{ res.score_percentage }}%;"></div>
+              </div>
+            </div>
+          </td>
+          <td><span class="small text-muted">{{ (res.time_taken_seconds // 60) }}m {{ (res.time_taken_seconds % 60) }}s</span></td>
+          <td><span class="small text-muted">{{ res.completed_at.strftime('%d %b %Y, %I:%M %p') if res.completed_at else 'Recent' }}</span></td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="6" class="text-center py-5 text-muted">
+            <i class="bi bi-clipboard2-check fs-1 text-light d-block mb-2"></i>
+            No aptitude mock tests completed yet. Click on any category above to begin.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Students – Placify Admin{% endblock %}
+
+{% block admin_content %}
+<div class="top-header">
+  <div class="page-title">
+    <h2>Student Directory & Academic Tracking</h2>
+    <p>View verified registered students, department distributions, and application activity</p>
+  </div>
+</div>
+
+<!-- Search & Department Filter -->
+<div class="card-saas p-3 mb-4">
+  <form method="GET" action="{{ url_for('admin.manage_students') }}" class="row g-2 align-items-center">
+    <div class="col-md-7">
+      <div class="input-group">
+        <span class="input-group-text bg-light border-end-0"><i class="bi bi-search text-muted"></i></span>
+        <input type="text" name="q" class="form-control form-control-saas border-start-0" 
+               placeholder="Search by student name, personal email, or college..." value="{{ search_q }}">
+      </div>
+    </div>
+    <div class="col-md-3">
+      <select name="dept" class="form-select form-select-saas">
+        <option value="">All Departments</option>
+        {% for d in departments %}
+        <option value="{{ d }}" {% if dept_filter == d %}selected{% endif %}>{{ d }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2 d-flex gap-2">
+      <button type="submit" class="btn btn-primary-saas w-100 justify-content-center py-2">Search</button>
+      {% if search_q or dept_filter %}
+      <a href="{{ url_for('admin.manage_students') }}" class="btn btn-outline-saas p-2" title="Clear Filters">
+        <i class="bi bi-x-lg"></i>
+      </a>
+      {% endif %}
+    </div>
+  </form>
+</div>
+
+<!-- Students Table -->
+<div class="card-saas">
+  <div class="card-header-clean">
+    <h5 class="fw-bold"><i class="bi bi-people-fill text-primary me-2"></i> Registered Student Candidates</h5>
+    <span class="badge bg-light text-muted border">{{ students | length }} Students Found</span>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-clean">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Student Name</th>
+          <th>Personal Email</th>
+          <th>College / Department</th>
+          <th>Grad Year</th>
+          <th>CGPA</th>
+          <th>Skills / Apps</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in students %}
+        <tr>
+          <td><span class="badge bg-light text-dark border font-monospace">#STU-{{ s.id }}</span></td>
+          <td>
+            <div class="fw-bold text-dark">{{ s.full_name }}</div>
+            <div class="small text-muted">{{ s.phone }}</div>
+          </td>
+          <td><span class="small font-monospace">{{ s.email }}</span></td>
+          <td>
+            <div class="small text-dark fw-semibold text-truncate" style="max-width: 220px;">{{ s.college }}</div>
+            <div class="small text-muted">{{ s.department }}</div>
+          </td>
+          <td><span class="small fw-semibold">{{ s.graduation_year }}</span></td>
+          <td>
+            <span class="badge bg-light text-primary border fw-bold">{{ s.cgpa if s.cgpa else 'N/A' }}</span>
+          </td>
+          <td>
+            <span class="badge bg-secondary-subtle text-secondary small">{{ s.skill_count }} skills</span> &bull; 
+            <span class="badge bg-primary-subtle text-primary small">{{ s.application_count }} apps</span>
+          </td>
+          <td>
+            {% if s.is_verified %}
+              <span class="badge bg-success-subtle text-success border border-success-subtle">
+                <i class="bi bi-check-circle-fill"></i> Verified
+              </span>
+            {% else %}
+              <span class="badge bg-warning-subtle text-warning border border-warning-subtle">
+                Pending OTP
+              </span>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="8" class="text-center py-5 text-muted">No students matching the criteria.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

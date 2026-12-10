@@ -1,0 +1,227 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Aptitude Questions – Placify Admin{% endblock %}
+
+{% block admin_content %}
+<div class="top-header">
+  <div class="page-title">
+    <h2>Aptitude Question Bank Management</h2>
+    <p>Curate questions, multiple-choice options, correct answers, and explanations</p>
+  </div>
+  <button class="btn btn-primary-saas btn-sm" data-bs-toggle="modal" data-bs-target="#addAptitudeModal">
+    <i class="bi bi-plus-lg"></i> Add New Question
+  </button>
+</div>
+
+<!-- Category Filter -->
+<div class="card-saas p-3 mb-4">
+  <div class="d-flex flex-wrap gap-2 align-items-center">
+    <span class="small fw-bold text-muted me-2">Category:</span>
+    <a href="{{ url_for('admin.manage_aptitude') }}" class="btn btn-sm {% if not category_filter %}btn-primary-saas{% else %}btn-outline-saas{% endif %}">
+      All Questions
+    </a>
+    <a href="{{ url_for('admin.manage_aptitude', category='Quantitative Aptitude') }}" class="btn btn-sm {% if category_filter == 'Quantitative Aptitude' %}btn-primary-saas{% else %}btn-outline-saas{% endif %}">
+      Quantitative
+    </a>
+    <a href="{{ url_for('admin.manage_aptitude', category='Logical Reasoning') }}" class="btn btn-sm {% if category_filter == 'Logical Reasoning' %}btn-primary-saas{% else %}btn-outline-saas{% endif %}">
+      Logical Reasoning
+    </a>
+    <a href="{{ url_for('admin.manage_aptitude', category='Verbal Ability') }}" class="btn btn-sm {% if category_filter == 'Verbal Ability' %}btn-primary-saas{% else %}btn-outline-saas{% endif %}">
+      Verbal Ability
+    </a>
+  </div>
+</div>
+
+<!-- Questions Table -->
+<div class="card-saas">
+  <div class="card-header-clean">
+    <h5 class="fw-bold"><i class="bi bi-patch-question-fill text-primary me-2"></i> Question Catalog</h5>
+    <span class="badge bg-light text-muted border">{{ questions | length }} Questions</span>
+  </div>
+  <div class="card-body-clean p-0">
+    <div class="list-group list-group-flush">
+      {% for q in questions %}
+      <div class="list-group-item p-4">
+        <div class="d-flex justify-content-between align-items-start mb-2">
+          <div>
+            <span class="badge bg-primary-subtle text-primary me-2">{{ q.category }}</span>
+            <span class="badge bg-secondary-subtle text-secondary">{{ q.difficulty }}</span>
+          </div>
+          <div class="d-flex gap-2">
+            <button type="button" class="btn btn-sm btn-outline-saas py-1 px-2" data-bs-toggle="modal" data-bs-target="#editAptModal{{ q.id }}" title="Edit Question">
+              <i class="bi bi-pencil"></i> Edit
+            </button>
+            <form method="POST" action="{{ url_for('admin.delete_aptitude_question', question_id=q.id) }}" onsubmit="return confirm('Delete this question?');">
+{{ csrf_field() }}
+              <button type="submit" class="btn btn-sm btn-outline-danger py-1 px-2">
+                <i class="bi bi-trash"></i> Delete
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <h6 class="fw-bold text-dark mb-3">{{ q.question_text }}</h6>
+
+        <div class="row g-2 mb-2 small text-muted">
+          <div class="col-md-3"><strong>A:</strong> {{ q.option_a }}</div>
+          <div class="col-md-3"><strong>B:</strong> {{ q.option_b }}</div>
+          <div class="col-md-3"><strong>C:</strong> {{ q.option_c }}</div>
+          <div class="col-md-3"><strong>D:</strong> {{ q.option_d }}</div>
+        </div>
+
+        <div class="p-2 bg-light rounded border small">
+          <strong class="text-success">Correct Option: Option {{ q.correct_option }}</strong> &bull; 
+          <span class="text-muted ms-2">Explanation: {{ q.explanation }}</span>
+        </div>
+
+        <!-- Edit Question Modal -->
+        <div class="modal fade" id="editAptModal{{ q.id }}" tabindex="-1" aria-hidden="true">
+          <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+              <div class="modal-header">
+                <h5 class="modal-title fw-bold">Edit Aptitude Question #{{ q.id }}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+              </div>
+              <form method="POST" action="{{ url_for('admin.edit_aptitude_question', question_id=q.id) }}">
+{{ csrf_field() }}
+                <div class="modal-body">
+                  <div class="row g-3">
+                    <div class="col-md-6">
+                      <label class="form-label small fw-semibold text-secondary">Assessment Category</label>
+                      <select name="category" class="form-select form-select-saas" required>
+                        <option value="Quantitative Aptitude" {% if q.category == 'Quantitative Aptitude' %}selected{% endif %}>Quantitative Aptitude</option>
+                        <option value="Logical Reasoning" {% if q.category == 'Logical Reasoning' %}selected{% endif %}>Logical Reasoning</option>
+                        <option value="Verbal Ability" {% if q.category == 'Verbal Ability' %}selected{% endif %}>Verbal Ability</option>
+                      </select>
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label small fw-semibold text-secondary">Difficulty Level</label>
+                      <select name="difficulty" class="form-select form-select-saas">
+                        <option value="Easy" {% if q.difficulty == 'Easy' %}selected{% endif %}>Easy</option>
+                        <option value="Medium" {% if q.difficulty == 'Medium' %}selected{% endif %}>Medium</option>
+                        <option value="Hard" {% if q.difficulty == 'Hard' %}selected{% endif %}>Hard</option>
+                      </select>
+                    </div>
+                    <div class="col-12">
+                      <label class="form-label small fw-semibold text-secondary">Question Text</label>
+                      <textarea name="question_text" rows="3" class="form-control form-control-saas" required>{{ q.question_text }}</textarea>
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label small fw-semibold text-secondary">Option A</label>
+                      <input type="text" name="option_a" class="form-control form-control-saas" value="{{ q.option_a }}" required>
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label small fw-semibold text-secondary">Option B</label>
+                      <input type="text" name="option_b" class="form-control form-control-saas" value="{{ q.option_b }}" required>
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label small fw-semibold text-secondary">Option C</label>
+                      <input type="text" name="option_c" class="form-control form-control-saas" value="{{ q.option_c }}" required>
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label small fw-semibold text-secondary">Option D</label>
+                      <input type="text" name="option_d" class="form-control form-control-saas" value="{{ q.option_d }}" required>
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label small fw-semibold text-secondary">Correct Option</label>
+                      <select name="correct_option" class="form-select form-select-saas" required>
+                        <option value="A" {% if q.correct_option == 'A' %}selected{% endif %}>Option A</option>
+                        <option value="B" {% if q.correct_option == 'B' %}selected{% endif %}>Option B</option>
+                        <option value="C" {% if q.correct_option == 'C' %}selected{% endif %}>Option C</option>
+                        <option value="D" {% if q.correct_option == 'D' %}selected{% endif %}>Option D</option>
+                      </select>
+                    </div>
+                    <div class="col-12">
+                      <label class="form-label small fw-semibold text-secondary">Detailed Solution / Explanation</label>
+                      <textarea name="explanation" rows="3" class="form-control form-control-saas">{{ q.explanation }}</textarea>
+                    </div>
+                  </div>
+                </div>
+                <div class="modal-footer">
+                  <button type="button" class="btn btn-outline-saas" data-bs-dismiss="modal">Cancel</button>
+                  <button type="submit" class="btn btn-primary-saas">Update Question</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% else %}
+      <div class="p-5 text-center text-muted">No questions found in this category.</div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<!-- Add Question Modal -->
+<div class="modal fade" id="addAptitudeModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold">Add Question to Question Bank</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <form method="POST" action="{{ url_for('admin.add_aptitude_question') }}">
+{{ csrf_field() }}
+        <div class="modal-body">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold text-secondary">Assessment Category</label>
+              <select name="category" class="form-select form-select-saas" required>
+                <option value="Quantitative Aptitude">Quantitative Aptitude</option>
+                <option value="Logical Reasoning">Logical Reasoning</option>
+                <option value="Verbal Ability">Verbal Ability</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold text-secondary">Difficulty Level</label>
+              <select name="difficulty" class="form-select form-select-saas">
+                <option value="Easy">Easy</option>
+                <option value="Medium" selected>Medium</option>
+                <option value="Hard">Hard</option>
+              </select>
+            </div>
+            <div class="col-12">
+              <label class="form-label small fw-semibold text-secondary">Question Text</label>
+              <textarea name="question_text" rows="3" class="form-control form-control-saas" placeholder="Enter problem statement..." required></textarea>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold text-secondary">Option A</label>
+              <input type="text" name="option_a" class="form-control form-control-saas" placeholder="Answer option A" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold text-secondary">Option B</label>
+              <input type="text" name="option_b" class="form-control form-control-saas" placeholder="Answer option B" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold text-secondary">Option C</label>
+              <input type="text" name="option_c" class="form-control form-control-saas" placeholder="Answer option C" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold text-secondary">Option D</label>
+              <input type="text" name="option_d" class="form-control form-control-saas" placeholder="Answer option D" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold text-secondary">Correct Answer Option</label>
+              <select name="correct_option" class="form-select form-select-saas" required>
+                <option value="A">Option A</option>
+                <option value="B">Option B</option>
+                <option value="C">Option C</option>
+                <option value="D">Option D</option>
+              </select>
+            </div>
+            <div class="col-12">
+              <label class="form-label small fw-semibold text-secondary">Detailed Solution / Explanation</label>
+              <textarea name="explanation" rows="3" class="form-control form-control-saas" placeholder="Explain the derivation or reasoning clearly..."></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-saas" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-primary-saas">Save Question</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

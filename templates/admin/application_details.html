@@ -1,0 +1,189 @@
+{% extends 'base.html' %}
+
+{% block title %}Application Review: #APP-{{ app.application_id }} – Placify Admin{% endblock %}
+
+{% block admin_content %}
+<div class="mb-3">
+  <a href="{{ url_for('admin.list_applications') }}" class="text-muted small text-decoration-none">
+    <i class="bi bi-arrow-left"></i> Back to all applications queue
+  </a>
+</div>
+
+<div class="row g-4">
+  <!-- Left Column: Student Profile, Academics, Skills & Cover Letter -->
+  <div class="col-lg-8">
+    <!-- Header Card -->
+    <div class="card-saas p-4 mb-4">
+      <div class="d-flex justify-content-between align-items-start border-bottom pb-3 mb-3">
+        <div>
+          <span class="badge bg-light text-dark border font-monospace mb-1">#APP-{{ app.application_id }}</span>
+          <h3 class="fw-bold text-dark mb-1">{{ app.full_name }}</h3>
+          <p class="text-muted small mb-0">Applied for <strong>{{ app.title }}</strong> at <strong>{{ app.company_name }}</strong></p>
+        </div>
+        <div>
+          <span class="badge-status badge-{{ app.status.lower() }} p-2 fs-6">
+            <i class="bi bi-circle-fill"></i> Current Status: {{ app.status }}
+          </span>
+        </div>
+      </div>
+
+      <!-- Student Academic Details -->
+      <h6 class="fw-bold mb-3"><i class="bi bi-person-badge-fill text-primary me-2"></i> Academic & Contact Profile</h6>
+      <div class="row g-3 small mb-4">
+        <div class="col-sm-6">
+          <div class="p-2 bg-light rounded border">
+            <span class="text-muted d-block">Personal Email:</span>
+            <span class="fw-bold text-dark font-monospace">{{ app.email }}</span>
+          </div>
+        </div>
+        <div class="col-sm-6">
+          <div class="p-2 bg-light rounded border">
+            <span class="text-muted d-block">Phone:</span>
+            <span class="fw-bold text-dark">{{ app.phone }}</span>
+          </div>
+        </div>
+        <div class="col-sm-6">
+          <div class="p-2 bg-light rounded border">
+            <span class="text-muted d-block">College / University:</span>
+            <span class="fw-bold text-dark">{{ app.college }}</span>
+          </div>
+        </div>
+        <div class="col-sm-6">
+          <div class="p-2 bg-light rounded border">
+            <span class="text-muted d-block">Department & Year:</span>
+            <span class="fw-bold text-dark">{{ app.department }} (Graduating {{ app.graduation_year }})</span>
+          </div>
+        </div>
+        <div class="col-sm-6">
+          <div class="p-2 bg-light rounded border">
+            <span class="text-muted d-block">Academic CGPA:</span>
+            <span class="fw-bold text-primary">{{ app.cgpa if app.cgpa else 'N/A' }} / 10.0</span>
+          </div>
+        </div>
+        <div class="col-sm-6">
+          <div class="p-2 bg-light rounded border">
+            <span class="text-muted d-block">Application Submitted:</span>
+            <span class="fw-bold text-dark">{{ app.applied_at.strftime('%d %B %Y, %I:%M %p') if app.applied_at else 'Recent' }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Verified Student Skills -->
+      <h6 class="fw-bold mb-2"><i class="bi bi-lightning-charge-fill text-purple me-2"></i> Verified Technical & Soft Skills</h6>
+      <div class="d-flex flex-wrap gap-2 mb-4">
+        {% for sk in skills %}
+        <span class="badge bg-light text-dark border p-2 d-inline-flex align-items-center gap-1">
+          <strong>{{ sk.name }}</strong>
+          <small class="badge {% if sk.proficiency == 'Advanced' %}bg-success{% elif sk.proficiency == 'Intermediate' %}bg-primary{% else %}bg-secondary{% endif %} rounded-pill">{{ sk.proficiency }}</small>
+        </span>
+        {% else %}
+        <span class="text-muted small">No specific skills cataloged on profile.</span>
+        {% endfor %}
+      </div>
+
+      <!-- Cover Letter -->
+      {% if app.cover_letter %}
+      <h6 class="fw-bold mb-2"><i class="bi bi-chat-quote-fill text-indigo me-2"></i> Candidate Statement of Purpose / Cover Letter</h6>
+      <div class="p-3 bg-light rounded border text-muted small leading-relaxed mb-4" style="white-space: pre-line;">
+        {{ app.cover_letter }}
+      </div>
+      {% endif %}
+
+      <!-- Attached Resume File -->
+      <div class="p-3 rounded-3 border bg-light d-flex justify-content-between align-items-center">
+        <div>
+          <h6 class="fw-bold mb-1"><i class="bi bi-file-earmark-pdf-fill text-danger me-2"></i> Candidate PDF Resume</h6>
+          <small class="text-muted">Verified Placify Generated Resume &bull; Completion: {{ app.resume_completion or 0 }}%</small>
+        </div>
+        <a href="{{ url_for('resume.view_student_pdf', student_id=app.student_id) }}" target="_blank" class="btn btn-outline-saas btn-sm">
+          <i class="bi bi-file-earmark-pdf"></i> View & Download Resume PDF
+        </a>
+      </div>
+    </div>
+
+    <!-- Administrative Decision Review History Table -->
+    <div class="card-saas p-4">
+      <h6 class="fw-bold mb-3"><i class="bi bi-clock-history text-primary me-2"></i> Administrative Review History & Audit Trail</h6>
+      <div class="table-responsive">
+        <table class="table table-clean">
+          <thead>
+            <tr>
+              <th>Reviewed By</th>
+              <th>Status Transition</th>
+              <th>Admin Remarks</th>
+              <th>Timestamp</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in review_history %}
+            <tr>
+              <td><span class="fw-bold text-dark">{{ r.reviewer_name }}</span> ({{ r.reviewer_username }})</td>
+              <td>
+                <span class="badge bg-secondary-subtle text-secondary small">{{ r.previous_status }}</span>
+                &rarr;
+                <span class="badge-status badge-{{ r.new_status.lower() }} small">{{ r.new_status }}</span>
+              </td>
+              <td><span class="small text-muted">{{ r.remarks or 'None' }}</span></td>
+              <td><span class="small text-muted">{{ r.reviewed_at.strftime('%d %b %Y, %I:%M %p') if r.reviewed_at else 'Recent' }}</span></td>
+            </tr>
+            {% else %}
+            <tr>
+              <td colspan="4" class="text-center py-3 text-muted small">No prior administrative reviews recorded.</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right Column: Working Accept, Reject, Shortlist Review Actions -->
+  <div class="col-lg-4">
+    <!-- Action Form Card -->
+    <div class="card-saas p-4 mb-4 sticky-top" style="top: 1rem;">
+      <h5 class="fw-bold mb-3"><i class="bi bi-shield-check text-primary me-2"></i> Application Decision Desk</h5>
+      <p class="small text-muted mb-3">
+        Take official action on this candidate. Performing an action updates MariaDB, logs the decision history, and dispatches an automated notification email to <strong>{{ app.email }}</strong>.
+      </p>
+
+      <form method="POST" action="{{ url_for('admin.review_application', application_id=app.application_id) }}" id="decisionForm">
+{{ csrf_field() }}
+        <div class="mb-3">
+          <label class="form-label small fw-semibold text-secondary">Reviewer Remarks / Feedback to Student</label>
+          <textarea name="remarks" id="adminRemarks" rows="4" class="form-control form-control-saas" 
+                    placeholder="Enter official decision comments, interview dates, or constructive feedback for the candidate..."></textarea>
+        </div>
+
+        <div class="d-grid gap-2">
+          <!-- ACCEPT Button -->
+          <button type="submit" name="status" value="Accepted" class="btn btn-action-accept justify-content-center py-2 fs-6">
+            <i class="bi bi-check-circle-fill"></i> ACCEPT APPLICATION
+          </button>
+
+          <!-- SHORTLIST Button -->
+          <button type="submit" name="status" value="Shortlisted" class="btn btn-action-shortlist justify-content-center py-2 fs-6">
+            <i class="bi bi-star-fill"></i> SHORTLIST FOR INTERVIEW
+          </button>
+
+          <!-- REJECT Button -->
+          <button type="submit" name="status" value="Rejected" class="btn btn-action-reject justify-content-center py-2 fs-6">
+            <i class="bi bi-x-circle-fill"></i> REJECT APPLICATION
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Internship Role Snapshot -->
+    <div class="card-saas p-4">
+      <h6 class="fw-bold mb-2">Target Opportunity Details</h6>
+      <p class="small text-muted mb-2"><strong>Role:</strong> {{ app.title }}</p>
+      <p class="small text-muted mb-2"><strong>Company:</strong> {{ app.company_name }}</p>
+      <p class="small text-muted mb-2"><strong>Stipend:</strong> {{ app.stipend }}</p>
+      <p class="small text-muted mb-2"><strong>Location:</strong> {{ app.location }}</p>
+      {% if app.required_skills %}
+      <p class="small text-muted mb-0"><strong>Required Skills:</strong> {{ app.required_skills }}</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+
+{% block title %}My Internship Applications – Placify{% endblock %}
+
+{% block content %}
+<div class="top-header">
+  <div class="page-title">
+    <h2>My Internship Applications</h2>
+    <p>Track real-time administrative status, review notes, and application updates</p>
+  </div>
+  <a href="{{ url_for('internships.list_internships') }}" class="btn btn-primary-saas btn-sm">
+    <i class="bi bi-plus-lg"></i> Apply for More Internships
+  </a>
+</div>
+
+<div class="card-saas">
+  <div class="card-header-clean">
+    <h5 class="fw-bold"><i class="bi bi-clock-history text-primary me-2"></i> Application Status Pipeline</h5>
+    <span class="badge bg-light text-muted border">{{ applications | length }} Applications</span>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-clean">
+      <thead>
+        <tr>
+          <th>Application ID</th>
+          <th>Company & Role</th>
+          <th>Location / Stipend</th>
+          <th>Applied On</th>
+          <th>Current Status</th>
+          <th>Reviewer Remarks & Notes</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for app in applications %}
+        <tr>
+          <td><span class="badge bg-light text-dark border font-monospace">#APP-{{ app.application_id }}</span></td>
+          <td>
+            <div class="fw-bold text-dark">{{ app.title }}</div>
+            <div class="small text-muted">{{ app.company_name }} &bull; {{ app.job_role }}</div>
+          </td>
+          <td>
+            <div class="small">{{ app.location }}</div>
+            <div class="small text-success fw-semibold">{{ app.stipend }}</div>
+          </td>
+          <td>
+            <span class="small text-muted">{{ app.applied_at.strftime('%d %b %Y, %I:%M %p') if app.applied_at else 'Recent' }}</span>
+          </td>
+          <td>
+            <span class="badge-status badge-{{ app.status.lower() }}">
+              <i class="bi bi-circle-fill" style="font-size:0.45rem;"></i> {{ app.status }}
+            </span>
+          </td>
+          <td>
+            {% if app.remarks %}
+              <div class="p-2 rounded bg-light border small text-dark fst-italic">
+                "{{ app.remarks }}"
+              </div>
+              <small class="text-muted d-block mt-1" style="font-size:0.75rem;">
+                Reviewed: {{ app.reviewed_at.strftime('%d %b %Y') if app.reviewed_at else 'Recently' }}
+              </small>
+            {% else %}
+              <span class="small text-muted">Awaiting administrative review</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="6" class="text-center py-5 text-muted">
+            <i class="bi bi-send-slash fs-1 text-light d-block mb-2"></i>
+            You haven't applied to any internships yet.
+            <div class="mt-3">
+              <a href="{{ url_for('internships.list_internships') }}" class="btn btn-primary-saas btn-sm">
+                Explore Available Internships
+              </a>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

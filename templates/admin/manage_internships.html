@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Internships – Placify Admin{% endblock %}
+
+{% block admin_content %}
+<div class="top-header">
+  <div class="page-title">
+    <h2>Manage Internships & Company Drives</h2>
+    <p>Create, update, and manage campus placement drives and company listings</p>
+  </div>
+  <a href="{{ url_for('admin.add_internship') }}" class="btn btn-primary-saas btn-sm">
+    <i class="bi bi-plus-lg"></i> Post New Internship
+  </a>
+</div>
+
+<div class="card-saas">
+  <div class="card-header-clean">
+    <h5 class="fw-bold"><i class="bi bi-building-fill-gear text-primary me-2"></i> Active & Past Internship Listings</h5>
+    <span class="badge bg-light text-muted border">{{ internships | length }} Total Listings</span>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-clean">
+      <thead>
+        <tr>
+          <th>Company & Title</th>
+          <th>Role / Location</th>
+          <th>Stipend</th>
+          <th>Deadline</th>
+          <th>Applicants</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for i in internships %}
+        <tr>
+          <td>
+            <div class="fw-bold text-dark">{{ i.company_name }}</div>
+            <div class="small text-muted text-truncate" style="max-width: 200px;">{{ i.title }}</div>
+          </td>
+          <td>
+            <div class="small text-dark fw-semibold">{{ i.job_role }}</div>
+            <div class="small text-muted">{{ i.location }} ({{ i.location_type }})</div>
+          </td>
+          <td><span class="small fw-semibold text-success">{{ i.stipend }}</span></td>
+          <td><span class="small text-muted">{{ i.application_deadline.strftime('%d %b %Y') if i.application_deadline else 'N/A' }}</span></td>
+          <td>
+            <a href="{{ url_for('admin.list_applications', company=i.company_name) }}" class="badge bg-primary-subtle text-primary border text-decoration-none">
+              {{ i.total_applications }} Applicants ({{ i.accepted_apps or 0 }} Accepted)
+            </a>
+          </td>
+          <td>
+            <span class="badge {% if i.status == 'Open' %}bg-success-subtle text-success border border-success-subtle{% else %}bg-secondary-subtle text-secondary{% endif %}">
+              {{ i.status }}
+            </span>
+          </td>
+          <td>
+            <div class="d-flex gap-2">
+              <a href="{{ url_for('admin.edit_internship', internship_id=i.id) }}" class="btn btn-sm btn-outline-saas py-1 px-2" title="Edit Listing">
+                <i class="bi bi-pencil"></i>
+              </a>
+              <form method="POST" action="{{ url_for('admin.delete_internship', internship_id=i.id) }}" class="d-inline" onsubmit="return confirm('Are you sure you want to delete this internship and its applications?');">
+{{ csrf_field() }}
+                <button type="submit" class="btn btn-sm btn-outline-danger py-1 px-2" title="Delete">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="7" class="text-center py-5 text-muted">No internship drives created yet. Click "Post New Internship".</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

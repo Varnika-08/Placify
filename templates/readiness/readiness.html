@@ -1,0 +1,187 @@
+{% extends 'base.html' %}
+
+{% block title %}Placement Readiness Index – Placify{% endblock %}
+
+{% block content %}
+<div class="top-header">
+  <div class="page-title">
+    <h2>Placement Readiness Index (PRI)</h2>
+    <p>Mathematical competency evaluation based on your live database performance records</p>
+  </div>
+</div>
+
+<!-- Main Score Banner -->
+<div class="card-saas p-4 mb-4" style="background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%); color: #ffffff;">
+  <div class="row align-items-center g-4">
+    <div class="col-lg-3 text-center border-end-lg">
+      <div class="display-3 fw-extrabold mb-1">{{ readiness.overall_score }}%</div>
+      <span class="badge bg-white text-primary fw-bold px-3 py-1 rounded-pill">
+        {% if readiness.overall_score >= 80 %}
+          Tier-1 Placement Ready
+        {% elif readiness.overall_score >= 60 %}
+          Proficient &bull; On Track
+        {% elif readiness.overall_score >= 40 %}
+          Developing Foundation
+        {% else %}
+          Needs Accelerated Prep
+        {% endif %}
+      </span>
+    </div>
+    <div class="col-lg-9">
+      <h4 class="fw-bold mb-2 text-white">Placement Readiness Formula Breakdown</h4>
+      <p class="text-light small mb-3">
+        Placify dynamically synthesizes your technical depth, test consistency, behavioral interview rehearsal, 
+        resume completeness, and company engagement into a unified placement index.
+      </p>
+      <div class="progress-saas bg-white bg-opacity-25" style="height: 12px;">
+        <div class="progress-bar bg-warning" style="width: {{ readiness.overall_score }}%;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 5 Dimension Weightage Cards -->
+<div class="row g-4 mb-4">
+  <!-- 1. Technical Skills (30%) -->
+  <div class="col-md">
+    <div class="card-saas h-100 p-3">
+      <div class="d-flex justify-content-between align-items-center mb-1">
+        <span class="small fw-bold text-muted">Technical (30%)</span>
+        <span class="badge bg-primary-subtle text-primary">{{ readiness.technical_score }} / 30</span>
+      </div>
+      <div class="fs-4 fw-bold text-dark">{{ readiness.technical_percentage }}%</div>
+      <div class="progress-saas" style="height: 6px;">
+        <div class="progress-bar bg-primary" style="width: {{ readiness.technical_percentage }}%;"></div>
+      </div>
+      <small class="text-muted d-block mt-2" style="font-size:0.75rem;">{{ readiness.tech_skills_count }} skills verified</small>
+    </div>
+  </div>
+
+  <!-- 2. Aptitude (30%) -->
+  <div class="col-md">
+    <div class="card-saas h-100 p-3">
+      <div class="d-flex justify-content-between align-items-center mb-1">
+        <span class="small fw-bold text-muted">Aptitude (30%)</span>
+        <span class="badge bg-indigo-subtle text-indigo">{{ readiness.aptitude_score }} / 30</span>
+      </div>
+      <div class="fs-4 fw-bold text-dark">{{ readiness.aptitude_percentage }}%</div>
+      <div class="progress-saas" style="height: 6px;">
+        <div class="progress-bar bg-indigo" style="width: {{ readiness.aptitude_percentage }}%;"></div>
+      </div>
+      <small class="text-muted d-block mt-2" style="font-size:0.75rem;">{{ readiness.test_count }} tests taken</small>
+    </div>
+  </div>
+
+  <!-- 3. HR Preparation (20%) -->
+  <div class="col-md">
+    <div class="card-saas h-100 p-3">
+      <div class="d-flex justify-content-between align-items-center mb-1">
+        <span class="small fw-bold text-muted">HR Prep (20%)</span>
+        <span class="badge bg-purple-subtle text-purple">{{ readiness.hr_score }} / 20</span>
+      </div>
+      <div class="fs-4 fw-bold text-dark">{{ readiness.hr_percentage }}%</div>
+      <div class="progress-saas" style="height: 6px;">
+        <div class="progress-bar bg-purple" style="width: {{ readiness.hr_percentage }}%;"></div>
+      </div>
+      <small class="text-muted d-block mt-2" style="font-size:0.75rem;">{{ readiness.practiced_hr_q }}/{{ readiness.total_hr_q }} practiced</small>
+    </div>
+  </div>
+
+  <!-- 4. Resume (10%) -->
+  <div class="col-md">
+    <div class="card-saas h-100 p-3">
+      <div class="d-flex justify-content-between align-items-center mb-1">
+        <span class="small fw-bold text-muted">Resume (10%)</span>
+        <span class="badge bg-success-subtle text-success">{{ readiness.resume_score }} / 10</span>
+      </div>
+      <div class="fs-4 fw-bold text-dark">{{ readiness.resume_percentage }}%</div>
+      <div class="progress-saas" style="height: 6px;">
+        <div class="progress-bar bg-success" style="width: {{ readiness.resume_percentage }}%;"></div>
+      </div>
+      <small class="text-muted d-block mt-2" style="font-size:0.75rem;">Profile completeness</small>
+    </div>
+  </div>
+
+  <!-- 5. Internship (10%) -->
+  <div class="col-md">
+    <div class="card-saas h-100 p-3">
+      <div class="d-flex justify-content-between align-items-center mb-1">
+        <span class="small fw-bold text-muted">Internship (10%)</span>
+        <span class="badge bg-warning-subtle text-warning">{{ readiness.internship_score }} / 10</span>
+      </div>
+      <div class="fs-4 fw-bold text-dark">{{ readiness.internship_percentage }}%</div>
+      <div class="progress-saas" style="height: 6px;">
+        <div class="progress-bar bg-warning" style="width: {{ readiness.internship_percentage }}%;"></div>
+      </div>
+      <small class="text-muted d-block mt-2" style="font-size:0.75rem;">{{ readiness.app_count }} applications</small>
+    </div>
+  </div>
+</div>
+
+<!-- Analytics Chart & Insights -->
+<div class="row g-4">
+  <!-- Chart -->
+  <div class="col-lg-6">
+    <div class="card-saas h-100">
+      <div class="card-header-clean">
+        <h5 class="fw-bold"><i class="bi bi-radar text-primary me-2"></i> Competency Radar Matrix</h5>
+      </div>
+      <div class="card-body-clean" style="height: 340px; position: relative;">
+        <canvas id="readinessRadarChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Insights: Strengths, Areas for Improvement, Recommendations -->
+  <div class="col-lg-6">
+    <!-- Strengths -->
+    <div class="card-saas p-4 mb-3 border-start border-4 border-success">
+      <h6 class="fw-bold text-success mb-2"><i class="bi bi-check-circle-fill me-2"></i> Identified Strengths</h6>
+      <ul class="mb-0 small text-muted ps-3">
+        {% for s in readiness.strengths %}
+        <li class="mb-1">{{ s }}</li>
+        {% else %}
+        <li>No benchmark strengths registered yet.</li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    <!-- Weaknesses / Needs Attention -->
+    <div class="card-saas p-4 mb-3 border-start border-4 border-danger">
+      <h6 class="fw-bold text-danger mb-2"><i class="bi bi-exclamation-triangle-fill me-2"></i> Areas Requiring Improvement</h6>
+      <ul class="mb-0 small text-muted ps-3">
+        {% for w in readiness.weaknesses %}
+        <li class="mb-1">{{ w }}</li>
+        {% else %}
+        <li>All fundamental areas meet placement standards.</li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    <!-- Recommendations -->
+    <div class="card-saas p-4 border-start border-4 border-primary">
+      <h6 class="fw-bold text-primary mb-2"><i class="bi bi-lightbulb-fill me-2"></i> Personalized Action Plan</h6>
+      <ul class="mb-0 small text-muted ps-3">
+        {% for r in readiness.recommendations %}
+        <li class="mb-1">{{ r }}</li>
+        {% else %}
+        <li>Continue taking mock aptitude tests and applying for upcoming corporate drives.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  window.readinessData = {
+    techPct: {{ readiness.technical_percentage }},
+    aptPct: {{ readiness.aptitude_percentage }},
+    hrPct: {{ readiness.hr_percentage }},
+    resumePct: {{ readiness.resume_percentage }},
+    internPct: {{ readiness.internship_percentage }}
+  };
+</script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

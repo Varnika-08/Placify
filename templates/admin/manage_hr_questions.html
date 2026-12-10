@@ -1,0 +1,137 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage HR Questions – Placify Admin{% endblock %}
+
+{% block admin_content %}
+<div class="top-header">
+  <div class="page-title">
+    <h2>HR Behavioral Question Bank</h2>
+    <p>Manage model interview questions, sample responses, and STAR framework tips</p>
+  </div>
+  <button class="btn btn-primary-saas btn-sm" data-bs-toggle="modal" data-bs-target="#addHRModal">
+    <i class="bi bi-plus-lg"></i> Add HR Question
+  </button>
+</div>
+
+<div class="card-saas">
+  <div class="card-header-clean">
+    <h5 class="fw-bold"><i class="bi bi-chat-left-text-fill text-primary me-2"></i> HR Interview Questions</h5>
+    <span class="badge bg-light text-muted border">{{ questions | length }} Questions</span>
+  </div>
+  <div class="card-body-clean p-0">
+    <div class="list-group list-group-flush">
+      {% for q in questions %}
+      <div class="list-group-item p-4">
+        <div class="d-flex justify-content-between align-items-start mb-2">
+          <span class="badge bg-primary-subtle text-primary">{{ q.category }}</span>
+          <div class="d-flex gap-2">
+            <button type="button" class="btn btn-sm btn-outline-saas py-1 px-2" data-bs-toggle="modal" data-bs-target="#editHRModal{{ q.id }}" title="Edit Question">
+              <i class="bi bi-pencil"></i> Edit
+            </button>
+            <form method="POST" action="{{ url_for('admin.delete_hr_question', question_id=q.id) }}" onsubmit="return confirm('Delete this HR question?');">
+{{ csrf_field() }}
+              <button type="submit" class="btn btn-sm btn-outline-danger py-1 px-2">
+                <i class="bi bi-trash"></i> Delete
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <h5 class="fw-bold text-dark mb-2">{{ q.question_title }}</h5>
+
+        <div class="p-3 bg-light rounded border small text-muted mb-2 leading-relaxed" style="white-space: pre-line;">
+          <strong class="text-secondary d-block mb-1">Sample / Benchmark Answer:</strong>
+          {{ q.sample_answer }}
+        </div>
+
+        {% if q.answer_tips %}
+        <div class="small text-muted">
+          <strong class="text-warning-emphasis">STAR Tips:</strong> {{ q.answer_tips }}
+        </div>
+        {% endif %}
+
+        <!-- Edit HR Modal -->
+        <div class="modal fade" id="editHRModal{{ q.id }}" tabindex="-1" aria-hidden="true">
+          <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+              <div class="modal-header">
+                <h5 class="modal-title fw-bold">Edit HR Question #{{ q.id }}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+              </div>
+              <form method="POST" action="{{ url_for('admin.edit_hr_question', question_id=q.id) }}">
+{{ csrf_field() }}
+                <div class="modal-body">
+                  <div class="row g-3">
+                    <div class="col-md-8">
+                      <label class="form-label small fw-semibold text-secondary">Question Statement</label>
+                      <input type="text" name="question_title" class="form-control form-control-saas" value="{{ q.question_title }}" required>
+                    </div>
+                    <div class="col-md-4">
+                      <label class="form-label small fw-semibold text-secondary">Category</label>
+                      <input type="text" name="category" class="form-control form-control-saas" value="{{ q.category }}" required>
+                    </div>
+                    <div class="col-12">
+                      <label class="form-label small fw-semibold text-secondary">Sample Model Response</label>
+                      <textarea name="sample_answer" rows="5" class="form-control form-control-saas" required>{{ q.sample_answer }}</textarea>
+                    </div>
+                    <div class="col-12">
+                      <label class="form-label small fw-semibold text-secondary">Answering Tips & STAR Method Guide</label>
+                      <textarea name="answer_tips" rows="3" class="form-control form-control-saas">{{ q.answer_tips or '' }}</textarea>
+                    </div>
+                  </div>
+                </div>
+                <div class="modal-footer">
+                  <button type="button" class="btn btn-outline-saas" data-bs-dismiss="modal">Cancel</button>
+                  <button type="submit" class="btn btn-primary-saas">Update Question</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% else %}
+      <div class="p-5 text-center text-muted">No HR questions in database.</div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<!-- Add HR Question Modal -->
+<div class="modal fade" id="addHRModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold">Add New HR Behavioral Question</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <form method="POST" action="{{ url_for('admin.add_hr_question') }}">
+{{ csrf_field() }}
+        <div class="modal-body">
+          <div class="row g-3">
+            <div class="col-md-8">
+              <label class="form-label small fw-semibold text-secondary">Question Statement</label>
+              <input type="text" name="question_title" class="form-control form-control-saas" placeholder="e.g. Why should we hire you?" required>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small fw-semibold text-secondary">Category</label>
+              <input type="text" name="category" class="form-control form-control-saas" placeholder="e.g. Value Proposition" required>
+            </div>
+            <div class="col-12">
+              <label class="form-label small fw-semibold text-secondary">Sample Model Response</label>
+              <textarea name="sample_answer" rows="5" class="form-control form-control-saas" placeholder="Enter high-scoring model answer..." required></textarea>
+            </div>
+            <div class="col-12">
+              <label class="form-label small fw-semibold text-secondary">Answering Tips & STAR Method Guide</label>
+              <textarea name="answer_tips" rows="3" class="form-control form-control-saas" placeholder="Guidance for students answering this question..."></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-saas" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-primary-saas">Save HR Question</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

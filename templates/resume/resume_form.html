@@ -1,0 +1,212 @@
+{% extends 'base.html' %}
+
+{% block title %}Resume Builder – Placify{% endblock %}
+
+{% block content %}
+<div class="top-header">
+  <div class="page-title">
+    <h2>Professional Executive Resume Builder</h2>
+    <p>Curate your technical achievements, projects, and export an ATS-optimized ReportLab PDF</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('resume.resume_preview') }}" class="btn btn-outline-saas btn-sm">
+      <i class="bi bi-eye"></i> View Live Preview
+    </a>
+    <a href="{{ url_for('resume.download_resume') }}" class="btn btn-primary-saas btn-sm">
+      <i class="bi bi-file-earmark-pdf-fill"></i> Download PDF
+    </a>
+  </div>
+</div>
+
+<form method="POST" action="{{ url_for('resume.save_resume') }}" id="resumeForm">
+{{ csrf_field() }}
+  <!-- Section 1: Contact Details -->
+  <div class="card-saas p-4 mb-4">
+    <div class="card-header-clean px-0 pt-0">
+      <h5 class="fw-bold"><i class="bi bi-person-lines-fill text-primary me-2"></i> Contact & Header Information</h5>
+    </div>
+    <div class="row g-3 mt-1">
+      <div class="col-md-4">
+        <label class="form-label small fw-semibold text-secondary">Full Name</label>
+        <input type="text" name="full_name" class="form-control form-control-saas" value="{{ resume.full_name }}" required>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label small fw-semibold text-secondary">Email Address</label>
+        <input type="email" name="email" class="form-control form-control-saas" value="{{ resume.email }}" required>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label small fw-semibold text-secondary">Phone Number</label>
+        <input type="tel" name="phone" class="form-control form-control-saas" value="{{ resume.phone }}" required>
+      </div>
+      <div class="col-12">
+        <label class="form-label small fw-semibold text-secondary">Career Objective</label>
+        <textarea name="career_objective" rows="3" class="form-control form-control-saas" placeholder="State your core technical focus and what you seek to achieve...">{{ resume.career_objective }}</textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 2: Education -->
+  <div class="card-saas p-4 mb-4">
+    <div class="d-flex justify-content-between align-items-center border-bottom pb-3 mb-3">
+      <h5 class="fw-bold mb-0"><i class="bi bi-mortarboard-fill text-primary me-2"></i> Education History</h5>
+      <button type="button" class="btn btn-outline-saas btn-sm" id="addEduBtn">
+        <i class="bi bi-plus-lg"></i> Add Degree
+      </button>
+    </div>
+    <div id="educationContainer">
+      {% for edu in resume.education_json_parsed %}
+      <div class="row g-2 mb-3 edu-row border-bottom pb-3">
+        <div class="col-md-4">
+          <label class="form-label small fw-semibold text-muted">Degree / Course</label>
+          <input type="text" name="edu_degree[]" class="form-control form-control-saas" value="{{ edu.degree }}" placeholder="e.g. B.Tech Computer Science">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small fw-semibold text-muted">Institution / College</label>
+          <input type="text" name="edu_institution[]" class="form-control form-control-saas" value="{{ edu.institution }}" placeholder="College Name">
+        </div>
+        <div class="col-md-2">
+          <label class="form-label small fw-semibold text-muted">Year</label>
+          <input type="text" name="edu_year[]" class="form-control form-control-saas" value="{{ edu.year }}" placeholder="2022 - 2026">
+        </div>
+        <div class="col-md-2 d-flex align-items-end gap-1">
+          <div class="flex-grow-1">
+            <label class="form-label small fw-semibold text-muted">CGPA / %</label>
+            <input type="text" name="edu_score[]" class="form-control form-control-saas" value="{{ edu.score }}" placeholder="8.8 / 10">
+          </div>
+          <button type="button" class="btn btn-outline-danger btn-sm p-2 remove-row-btn" title="Remove"><i class="bi bi-x-lg"></i></button>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Section 3: Skills -->
+  <div class="card-saas p-4 mb-4">
+    <div class="card-header-clean px-0 pt-0">
+      <h5 class="fw-bold"><i class="bi bi-code-square text-primary me-2"></i> Skills & Technical Competencies</h5>
+    </div>
+    <div class="row g-3 mt-1">
+      <div class="col-md-6">
+        <label class="form-label small fw-semibold text-secondary">Technical Skills (Comma Separated)</label>
+        <textarea name="technical_skills" rows="3" class="form-control form-control-saas" placeholder="Python, Java, React.js, MariaDB, Docker, Data Structures...">{{ resume.technical_skills }}</textarea>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label small fw-semibold text-secondary">Soft Skills & Methodologies</label>
+        <textarea name="soft_skills" rows="3" class="form-control form-control-saas" placeholder="Communication, Team Leadership, Agile/Scrum, Problem Solving...">{{ resume.soft_skills }}</textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 4: Projects -->
+  <div class="card-saas p-4 mb-4">
+    <div class="d-flex justify-content-between align-items-center border-bottom pb-3 mb-3">
+      <h5 class="fw-bold mb-0"><i class="bi bi-folder-fill text-primary me-2"></i> Key Technical Projects</h5>
+      <button type="button" class="btn btn-outline-saas btn-sm" id="addProjBtn">
+        <i class="bi bi-plus-lg"></i> Add Project
+      </button>
+    </div>
+    <div id="projectsContainer">
+      {% for p in resume.projects_json_parsed %}
+      <div class="p-3 bg-light rounded border mb-3 proj-row">
+        <div class="row g-2 mb-2">
+          <div class="col-md-5">
+            <input type="text" name="proj_title[]" class="form-control form-control-saas" value="{{ p.title }}" placeholder="Project Title">
+          </div>
+          <div class="col-md-4">
+            <input type="text" name="proj_tech[]" class="form-control form-control-saas" value="{{ p.tech_stack }}" placeholder="Tech Stack (e.g. Python, Flask, MariaDB)">
+          </div>
+          <div class="col-md-3 d-flex gap-1">
+            <input type="text" name="proj_link[]" class="form-control form-control-saas" value="{{ p.link }}" placeholder="Repo / Demo Link">
+            <button type="button" class="btn btn-outline-danger btn-sm p-2 remove-row-btn"><i class="bi bi-x-lg"></i></button>
+          </div>
+        </div>
+        <textarea name="proj_desc[]" rows="2" class="form-control form-control-saas" placeholder="Describe key architectural decisions, performance metrics, and features...">{{ p.description }}</textarea>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Section 5: Experience & Certifications -->
+  <div class="card-saas p-4 mb-4">
+    <div class="card-header-clean px-0 pt-0">
+      <h5 class="fw-bold"><i class="bi bi-briefcase-fill text-primary me-2"></i> Experience, Certifications & Achievements</h5>
+    </div>
+    <div class="row g-3 mt-1">
+      <div class="col-12">
+        <label class="form-label small fw-semibold text-secondary">Achievements & Honors (One per line)</label>
+        <textarea name="achievements" rows="4" class="form-control form-control-saas" placeholder="• Ranked 1st in University Hackathon 2025&#10;• AWS Certified Cloud Practitioner&#10;• Solved 250+ LeetCode problems">{{ resume.achievements }}</textarea>
+      </div>
+    </div>
+  </div>
+
+  <div class="text-end mb-5">
+    <button type="submit" class="btn btn-primary-saas btn-lg px-5">
+      <i class="bi bi-save-fill"></i> Save Resume & Generate PDF
+    </button>
+  </div>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Add Dynamic Education Row
+  document.getElementById('addEduBtn').addEventListener('click', () => {
+    const container = document.getElementById('educationContainer');
+    const newRow = document.createElement('div');
+    newRow.className = 'row g-2 mb-3 edu-row border-bottom pb-3';
+    newRow.innerHTML = `
+      <div class="col-md-4">
+        <label class="form-label small fw-semibold text-muted">Degree / Course</label>
+        <input type="text" name="edu_degree[]" class="form-control form-control-saas" placeholder="e.g. Higher Secondary / PUC">
+      </div>
+      <div class="col-md-4">
+        <label class="form-label small fw-semibold text-muted">Institution / College</label>
+        <input type="text" name="edu_institution[]" class="form-control form-control-saas" placeholder="School / College Name">
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small fw-semibold text-muted">Year</label>
+        <input type="text" name="edu_year[]" class="form-control form-control-saas" placeholder="2020 - 2022">
+      </div>
+      <div class="col-md-2 d-flex align-items-end gap-1">
+        <div class="flex-grow-1">
+          <label class="form-label small fw-semibold text-muted">CGPA / %</label>
+          <input type="text" name="edu_score[]" class="form-control form-control-saas" placeholder="92%">
+        </div>
+        <button type="button" class="btn btn-outline-danger btn-sm p-2 remove-row-btn"><i class="bi bi-x-lg"></i></button>
+      </div>
+    `;
+    container.appendChild(newRow);
+  });
+
+  // Add Dynamic Project Row
+  document.getElementById('addProjBtn').addEventListener('click', () => {
+    const container = document.getElementById('projectsContainer');
+    const newBox = document.createElement('div');
+    newBox.className = 'p-3 bg-light rounded border mb-3 proj-row';
+    newBox.innerHTML = `
+      <div class="row g-2 mb-2">
+        <div class="col-md-5">
+          <input type="text" name="proj_title[]" class="form-control form-control-saas" placeholder="Project Title">
+        </div>
+        <div class="col-md-4">
+          <input type="text" name="proj_tech[]" class="form-control form-control-saas" placeholder="Tech Stack">
+        </div>
+        <div class="col-md-3 d-flex gap-1">
+          <input type="text" name="proj_link[]" class="form-control form-control-saas" placeholder="GitHub / Demo URL">
+          <button type="button" class="btn btn-outline-danger btn-sm p-2 remove-row-btn"><i class="bi bi-x-lg"></i></button>
+        </div>
+      </div>
+      <textarea name="proj_desc[]" rows="2" class="form-control form-control-saas" placeholder="Bullet points describing project impact..."></textarea>
+    `;
+    container.appendChild(newBox);
+  });
+
+  // Delegated removal
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('.remove-row-btn')) {
+      const row = e.target.closest('.edu-row') || e.target.closest('.proj-row');
+      if (row) row.remove();
+    }
+  });
+</script>
+{% endblock %}
